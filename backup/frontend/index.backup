@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Monitoring System - Programmer Allocation</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        .header {
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-toggle:hover {
+            background: #f0f0f0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 400;
+        }
+
+        .logo svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .today-btn {
+            padding: 6px 16px;
+            border: 1px solid #dadce0;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .today-btn:hover {
+            background: #f8f9fa;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .current-month {
+            font-size: 20px;
+            font-weight: 400;
+            color: #3c4043;
+            margin-left: 16px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .view-selector {
+            padding: 6px 12px;
+            border: 1px solid #dadce0;
+            background: white;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* User Info */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: 16px;
+            padding-left: 16px;
+            border-left: 1px solid #e0e0e0;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #5f6368;
+            background: #f1f3f4;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 64px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid #e0e0e0;
+            padding: 16px;
+            overflow-y: auto;
+            transition: margin-left 0.3s ease;
+        }
+
+        .sidebar.hidden {
+            margin-left: -280px;
+        }
+
+        .create-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px 24px;
+            background: white;
+            border: 1px solid #dadce0;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+            transition: all 0.2s;
+            margin-bottom: 12px;
+        }
+
+        .create-btn:hover {
+            box-shadow: 0 1px 3px 0 rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15);
+            background: #f8f9fa;
+        }
+
+        .allocation-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+            transition: all 0.2s;
+            margin-bottom: 12px;
+        }
+
+        .allocation-btn:hover {
+            box-shadow: 0 1px 3px 0 rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15);
+            transform: translateY(-1px);
+        }
+
+        .admin-section {
+            margin-top: 32px;
+            padding-top: 16px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .admin-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 8px 12px;
+            background: none;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            text-align: left;
+            margin-bottom: 4px;
+        }
+
+        .admin-btn:hover {
+            background: #f8f9fa;
+        }
+
+        .calendar-section {
+            margin-top: 32px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #5f6368;
+            margin-bottom: 12px;
+        }
+
+        .calendar-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+            cursor: pointer;
+        }
+
+        .calendar-item:hover {
+            background: #f8f9fa;
+            border-radius: 4px;
+            padding: 8px;
+            margin: 0 -8px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        /* Programmer Quick Stats */
+        .programmer-stats {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 16px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            font-size: 12px;
+        }
+
+        .stat-value {
+            font-weight: 600;
+        }
+
+        .stat-value.high { color: #dc2626; }
+        .stat-value.medium { color: #f59e0b; }
+        .stat-value.low { color: #059669; }
+
+        /* Calendar View */
+        .calendar-container {
+            flex: 1;
+            overflow: auto;
+            background: white;
+        }
+
+        .week-view {
+            min-width: 800px;
+        }
+
+        .days-header {
+            display: grid;
+            grid-template-columns: 80px repeat(7, 1fr);
+            border-bottom: 1px solid #e0e0e0;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 10;
+        }
+
+        .day-header {
+            text-align: center;
+            padding: 8px;
+            border-left: 1px solid #e0e0e0;
+            cursor: pointer;
+        }
+
+        .day-header:hover {
+            background: #f8f9fa;
+        }
+
+        .day-header.today {
+            background: #e8f0fe;
+        }
+
+        .day-header .day-name {
+            font-size: 11px;
+            color: #70757a;
+            text-transform: uppercase;
+        }
+
+        .day-header .day-number {
+            font-size: 24px;
+            font-weight: 400;
+            margin-top: 4px;
+        }
+
+        .day-header.today .day-number {
+            background: #1a73e8;
+            color: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 4px auto 0;
+        }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: 80px repeat(7, 1fr);
+            position: relative !important;
+        }
+
+        .time-slot {
+            height: 48px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .day-column {
+            position: relative;
+            border-left: 1px solid #e0e0e0;
+            min-height: 48px;
+            height: 48px;
+        }
+
+        .time-label {
+            font-size: 10px;
+            color: #70757a;
+            text-align: right;
+            padding-right: 8px;
+            margin-top: -8px;
+        }
+
+        .day-column.drag-over {
+            background: rgba(26, 115, 232, 0.08);
+        }
+
+        /* Task Cards */
+        .task-card {
+            position: absolute !important;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: move;
+            overflow: hidden;
+            transition: box-shadow 0.2s, transform 0.1s;
+            z-index: 1;
+            margin: 0 2px;
+            min-height: 22px;
+            line-height: 1.3;
+            font-family: 'Google Sans', Roboto, Arial, sans-serif;
+            font-weight: 500;
+            letter-spacing: 0.25px;
+            border: none;
+            padding: 4px 8px;
+        }
+
+        .task-card:hover {
+            box-shadow: 0 1px 3px 0 rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15);
+            transform: translateY(-1px);
+            z-index: 10;
+        }
+
+        .task-card.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+            z-index: 1000;
+        }
+
+        /* Status Colors */
+        .task-card.status-BELUM_DIKERJAKAN {
+            background: #616161;
+            color: white;
+        }
+
+        .task-card.status-DONE_PROGRAMMER {
+            background: #039be5;
+            color: white;
+        }
+
+        .task-card.status-MUST_REVISED {
+            background: #d50000;
+            color: white;
+        }
+
+        .task-card.status-PENDING {
+            background: #f4b400;
+            color: #1f1f1f;
+        }
+
+        .task-card.status-DONE_QC {
+            background: #33b679;
+            color: white;
+        }
+
+        .task-title {
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 2px;
+        }
+
+        .task-time {
+            font-size: 12px;
+            font-weight: 400;
+            opacity: 0.95;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .task-programmer {
+            font-size: 11px;
+            font-weight: 400;
+            opacity: 0.9;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 1200px;
+            max-height: 90vh;
+            overflow: auto;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 400;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: #f0f0f0;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #5f6368;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+
+        .form-input:disabled, .form-select:disabled, .form-textarea:disabled {
+            background-color: #f5f5f5;
+            color: #666;
+            cursor: not-allowed;
+            border-color: #e0e0e0;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 16px 24px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .modal-footer-left {
+            display: flex;
+            gap: 8px;
+        }
+
+        .modal-footer-right {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel {
+            background: white;
+            color: #5f6368;
+            border: 1px solid #dadce0;
+        }
+
+        .btn-cancel:hover {
+            background: #f8f9fa;
+        }
+
+        .btn-primary {
+            background: #1a73e8;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1557b0;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        /* Allocation Dashboard Styles */
+        .allocation-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .allocation-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .allocation-card h3 {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+            margin-bottom: 16px;
+        }
+
+        .programmer-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .programmer-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .programmer-item:hover {
+            background: #e3f2fd;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .programmer-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .programmer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .programmer-details h4 {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin: 0;
+        }
+
+        .programmer-details p {
+            font-size: 12px;
+            color: #666;
+            margin: 2px 0 0 0;
+        }
+
+        .workload-info {
+            text-align: right;
+        }
+
+        .workload-hours {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .workload-percentage {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .workload-bar {
+            width: 80px;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .workload-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .workload-fill.low { background: #4caf50; }
+        .workload-fill.medium { background: #ff9800; }
+        .workload-fill.high { background: #f44336; }
+
+        /* Allocation Planning Section */
+        .allocation-planning {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .planning-controls {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .date-range-picker {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .task-allocation-form {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .allocation-summary {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .summary-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Capacity Planning */
+        .capacity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .capacity-card {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            border-left: 4px solid #1a73e8;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .capacity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .capacity-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .capacity-status {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .capacity-status.available { background: #e8f5e9; color: #2e7d32; }
+        .capacity-status.busy { background: #fff3e0; color: #f57c00; }
+        .capacity-status.overloaded { background: #ffebee; color: #c62828; }
+
+        .capacity-metrics {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .metric {
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a73e8;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .allocation-dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .allocation-planning {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: fixed;
+                top: 64px;
+                left: 0;
+                height: calc(100vh - 64px);
+                z-index: 200;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.hidden {
+                margin-left: 0;
+                transform: translateX(-100%);
+            }
+            
+            .sidebar:not(.hidden) {
+                transform: translateX(0);
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                width: 95%;
+                max-width: none;
+            }
+            
+            .capacity-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            color: #5f6368;
+        }
+
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e0e0e0;
+            border-top: 2px solid #1a73e8;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* WebSocket Status */
+        .ws-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .ws-status.connected {
+            border: 1px solid #10b981;
+            color: #10b981;
+        }
+
+        .ws-status.disconnected {
+            border: 1px solid #ef4444;
+            color: #ef4444;
+        }
+
+        .ws-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* Icons */
+        .icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .icon-sm {
+            width: 16px;
+            height: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <button class="menu-toggle" onclick="toggleSidebar()">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+                </svg>
+            </button>
+            
+            <div class="logo">
+                <svg viewBox="0 0 24 24" fill="#1a73e8">
+                    <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                </svg>
+                <span>Task Monitoring</span>
+            </div>
+            
+            <button class="today-btn" onclick="goToToday()">Today</button>
+            
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="navigate('prev')">
+                    <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+                    </svg>
+                </button>
+                <button class="nav-btn" onclick="navigate('next')">
+                    <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <span class="current-month" id="currentMonth">July 2025</span>
+        </div>
+        
+        <div class="header-right">
+            <button class="icon-btn" onclick="printCalendar()">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/>
+                </svg>
+            </button>
+            
+            <select class="view-selector" id="viewSelector" onchange="changeView(this.value)">
+                <option value="day">Day</option>
+                <option value="week" selected>Week</option>
+                <option value="month">Month</option>
+                <option value="allocation">Allocation</option>
+            </select>
+            
+            <div class="user-info">
+                <span id="userName">User</span>
+                <span id="userRole" class="user-role">Role</span>
+                <button class="icon-btn" onclick="logout()">
+                    <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <button class="create-btn" onclick="openTaskModal()">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                </svg>
+                <span>Create Task</span>
+            </button>
+
+            <!-- Plan Alokasi Programmer Button -->
+            <button class="allocation-btn" onclick="openAllocationDashboard()">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                <span>Plan Alokasi Programmer</span>
+            </button>
+            
+            <!-- Admin Section -->
+            <div class="admin-section" id="adminSection" style="display: none;">
+                <h3 class="section-title">Administration</h3>
+                <button class="admin-btn" onclick="openMasterTasksModal()">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/>
+                    </svg>
+                    <span>Master Tasks</span>
+                </button>
+                <button class="admin-btn" onclick="openCapacityPlanning()">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                    </svg>
+                    <span>Capacity Planning</span>
+                </button>
+            </div>
+            
+            <div class="calendar-section">
+                <h3 class="section-title">Filters</h3>
+                <div class="calendar-item">
+                    <input type="checkbox" id="showProgrammerTasks" checked onchange="updateFilters()">
+                    <label for="showProgrammerTasks">Programmer Tasks</label>
+                </div>
+                <div class="calendar-item">
+                    <input type="checkbox" id="showQCTasks" checked onchange="updateFilters()">
+                    <label for="showQCTasks">QC Tasks</label>
+                </div>
+            </div>
+            
+            <div class="calendar-section">
+                <h3 class="section-title">Status filters</h3>
+                <div class="calendar-item">
+                    <input type="checkbox" id="status_BELUM_DIKERJAKAN" checked onchange="updateFilters()">
+                    <div class="status-indicator" style="background: #5f6368;"></div>
+                    <label for="status_BELUM_DIKERJAKAN">Belum Dikerjakan</label>
+                </div>
+                <div class="calendar-item">
+                    <input type="checkbox" id="status_DONE_PROGRAMMER" checked onchange="updateFilters()">
+                    <div class="status-indicator" style="background: #1a73e8;"></div>
+                    <label for="status_DONE_PROGRAMMER">Done Programmer</label>
+                </div>
+                <div class="calendar-item">
+                    <input type="checkbox" id="status_MUST_REVISED" checked onchange="updateFilters()">
+                    <div class="status-indicator" style="background: #d33b27;"></div>
+                    <label for="status_MUST_REVISED">Must Revised</label>
+                </div>
+                <div class="calendar-item">
+                    <input type="checkbox" id="status_PENDING" checked onchange="updateFilters()">
+                    <div class="status-indicator" style="background: #f9ab00;"></div>
+                    <label for="status_PENDING">Pending</label>
+                </div>
+                <div class="calendar-item">
+                    <input type="checkbox" id="status_DONE_QC" checked onchange="updateFilters()">
+                    <div class="status-indicator" style="background: #34a853;"></div>
+                    <label for="status_DONE_QC">Done QC</label>
+                </div>
+            </div>
+
+            <!-- Programmer Quick Stats -->
+            <div class="programmer-stats" id="programmerStats">
+                <h3 class="section-title">Team Workload</h3>
+                <div id="quickStatsContent">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        Loading...
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Calendar Container -->
+        <main class="calendar-container" id="calendarContainer">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                Loading...
+            </div>
+        </main>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Create Task</h2>
+                <button class="modal-close" onclick="closeTaskModal()">
+                    <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <form id="taskForm" onsubmit="saveTask(event)">
+                <div class="modal-body">
+                    <!-- Master Task Selection (for programmers) -->
+                    <div class="form-group" id="masterTaskGroup" style="display: none;">
+                        <label class="form-label" for="masterTaskSelect">Master Task <span style="color: red;">*</span></label>
+                        <select class="form-select" id="masterTaskSelect" onchange="selectMasterTask()">
+                            <option value="">Select Master Task</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="taskTitle">Title</label>
+                        <input type="text" class="form-input" id="taskTitle" placeholder="Task title" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="taskStartDate">Start Date & Time</label>
+                            <input type="datetime-local" class="form-input" id="taskStartDate" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="taskManhour">Manhour</label>
+                            <input type="number" class="form-input" id="taskManhour" placeholder="Hours" min="0.5" step="0.5" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="taskProgrammer">Programmer</label>
+                            <select class="form-select" id="taskProgrammer" required>
+                                <option value="">Select Programmer</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="taskQC">QC Personnel</label>
+                            <select class="form-select" id="taskQC" required>
+                                <option value="">Select QC</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="taskStatus">Status</label>
+                        <select class="form-select" id="taskStatus">
+                            <option value="BELUM_DIKERJAKAN">Belum Dikerjakan</option>
+                            <option value="DONE_PROGRAMMER">Done Programmer</option>
+                            <option value="MUST_REVISED">Must Revised</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="DONE_QC">Done QC</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="taskDescription">Description</label>
+                        <textarea class="form-textarea" id="taskDescription" placeholder="Task description"></textarea>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <div class="modal-footer-left">
+                        <button type="button" class="btn btn-danger" id="deleteTaskBtn" onclick="deleteTask()" style="display: none;">Delete</button>
+                    </div>
+                    <div class="modal-footer-right">
+                        <button type="button" class="btn btn-cancel" onclick="closeTaskModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Allocation Dashboard Modal -->
+    <div class="modal" id="allocationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">📊 Plan Alokasi Programmer</h2>
+                <button class="modal-close" onclick="closeAllocationDashboard()">
+                    <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Dashboard Overview -->
+                <div class="allocation-dashboard">
+                    <!-- Workload Distribution Chart -->
+                    <div class="allocation-card">
+                        <h3>📈 Distribusi Beban Kerja</h3>
+                        <div class="chart-container">
+                            <canvas id="workloadChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Team Overview -->
+                    <div class="allocation-card">
+                        <h3>👥 Team Overview</h3>
+                        <div class="programmer-list" id="programmerList">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Planning Section -->
+                <div class="allocation-planning">
+                    <!-- Planning Controls -->
+                    <div class="planning-controls">
+                        <h3>🎯 Allocation Planning</h3>
+                        
+                        <div class="date-range-picker">
+                            <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                                <label class="form-label">Start Date</label>
+                                <input type="date" class="form-input" id="planStartDate">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                                <label class="form-label">End Date</label>
+                                <input type="date" class="form-input" id="planEndDate">
+                            </div>
+                        </div>
+
+                        <div class="task-allocation-form">
+                            <h4 style="margin-bottom: 12px;">🆕 Quick Task Assignment</h4>
+                            <div class="form-row" style="gap: 8px; margin-bottom: 12px;">
+                                <select class="form-select" id="quickProgrammer">
+                                    <option value="">Select Programmer</option>
+                                </select>
+                                <select class="form-select" id="quickMasterTask">
+                                    <option value="">Select Master Task</option>
+                                </select>
+                            </div>
+                            <div class="form-row" style="gap: 8px; margin-bottom: 12px;">
+                                <input type="date" class="form-input" id="quickStartDate">
+                                <input type="number" class="form-input" id="quickHours" placeholder="Hours" min="0.5" step="0.5">
+                            </div>
+                            <button type="button" class="btn btn-primary" onclick="quickAssignTask()" style="width: 100%;">
+                                Assign Task
+                            </button>
+                        </div>
+
+                        <!-- HW Type Distribution Chart -->
+                        <div style="margin-top: 20px;">
+                            <h4>⚙️ HW Type Distribution</h4>
+                            <div class="chart-container" style="height: 200px;">
+                                <canvas id="hwDistributionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Summary Panel -->
+                    <div class="allocation-summary">
+                        <h3>📋 Summary</h3>
+                        <div class="summary-item">
+                            <span class="summary-label">Total Tasks</span>
+                            <span class="summary-value" id="totalTasks">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Total Hours</span>
+                            <span class="summary-value" id="totalHours">0h</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Active Programmers</span>
+                            <span class="summary-value" id="activeProgrammers">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Avg Hours/Programmer</span>
+                            <span class="summary-value" id="avgHours">0h</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Overloaded</span>
+                            <span class="summary-value" id="overloadedCount" style="color: #dc2626;">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Available</span>
+                            <span class="summary-value" id="availableCount" style="color: #059669;">0</span>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e0e0e0;">
+                            <h4 style="margin-bottom: 12px;">🚀 Quick Actions</h4>
+                            <button class="btn btn-primary" onclick="balanceWorkload()" style="width: 100%; margin-bottom: 8px;">
+                                Auto Balance Workload
+                            </button>
+                            <button class="btn btn-primary" onclick="generateOptimalSchedule()" style="width: 100%; margin-bottom: 8px;">
+                                Generate Optimal Schedule
+                            </button>
+                            <button class="btn btn-primary" onclick="exportAllocationReport()" style="width: 100%;">
+                                Export Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Capacity Planning Grid -->
+                <div class="capacity-grid" id="capacityGrid">
+                    <!-- Dynamic capacity cards will be generated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WebSocket Status -->
+    <div class="ws-status disconnected" id="wsStatus">
+        <div class="ws-indicator"></div>
+        <span id="wsStatusText">Disconnected</span>
+    </div>
+
+    <script>
+        // Global variables
+        let currentDate = new Date(2025, 6, 7);
+        let viewType = 'week';
+        let tasks = [];
+        let programmers = [];
+        let qcPersonnel = [];
+        let masterTasks = [];
+        let selectedTask = null;
+        let draggedTask = null;
+        let ws = null;
+        let currentUser = null;
+        let userRole = null;
+        let workloadChart = null;
+        let hwDistributionChart = null;
+        let filters = {
+            showProgrammerTasks: true,
+            showQCTasks: true,
+            status: {
+                BELUM_DIKERJAKAN: true,
+                DONE_PROGRAMMER: true,
+                MUST_REVISED: true,
+                PENDING: true,
+                DONE_QC: true
+            }
+        };
+
+        // API configuration
+        const API_URL = 'http://localhost/task-monitoring/backend/api';
+        const WS_URL = 'ws://localhost:8082';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            if (currentUser) {
+                initializeApp();
+                setupWebSocket();
+            }
+        });
+
+        // Authentication
+        function checkAuth() {
+            const userJson = localStorage.getItem('user');
+            if (!userJson) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            try {
+                currentUser = JSON.parse(userJson);
+                userRole = currentUser.role;
+                
+                if (currentUser.ref_id) {
+                    currentUser.ref_id = parseInt(currentUser.ref_id);
+                }
+                
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('userRole').textContent = userRole.charAt(0).toUpperCase() + userRole.slice(1);
+                
+                // Show admin section for admin users
+                if (userRole === 'admin') {
+                    document.getElementById('adminSection').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error parsing user data:', error);
+                logout();
+            }
+        }
+
+        function logout() {
+            fetch(`${API_URL}/logout.php`, {
+                method: 'POST',
+                credentials: 'include'
+            }).finally(() => {
+                localStorage.removeItem('user');
+                window.location.href = 'login.html';
+            });
+        }
+
+        async function initializeApp() {
+            await loadData();
+            renderCalendar();
+            updateMonthDisplay();
+            applyRoleRestrictions();
+            updateProgrammerStats();
+            
+            // Set default dates for planning
+            const today = new Date();
+            const nextWeek = new Date(today);
+            nextWeek.setDate(today.getDate() + 7);
+            
+            document.getElementById('planStartDate').value = formatDateForInput(today);
+            document.getElementById('planEndDate').value = formatDateForInput(nextWeek);
+            document.getElementById('quickStartDate').value = formatDateForInput(today);
+        }
+
+        // Load Data
+        async function loadData() {
+            try {
+                const [programmersRes, qcRes, tasksRes, masterTasksRes] = await Promise.all([
+                    fetch(`${API_URL}/programmers.php`, { credentials: 'include' }),
+                    fetch(`${API_URL}/qc-personnel.php`, { credentials: 'include' }),
+                    fetch(`${API_URL}/tasks.php`, { credentials: 'include' }),
+                    fetch(`${API_URL}/master-tasks.php?active_only=true&hierarchical=true`, { credentials: 'include' })
+                ]);
+
+                if (!programmersRes.ok || !qcRes.ok || !tasksRes.ok || !masterTasksRes.ok) {
+                    throw new Error('Failed to fetch data');
+                }
+
+                programmers = await programmersRes.json();
+                qcPersonnel = await qcRes.json();
+                const tasksData = await tasksRes.json();
+                masterTasks = await masterTasksRes.json();
+                
+                console.log('Loaded data:', { programmers, qcPersonnel, tasksData, masterTasks });
+                
+                tasks = (tasksData.tasks || []).map(task => {
+                    task.id = parseInt(task.id);
+                    task.programmer_id = parseInt(task.programmer_id);
+                    task.qc_id = parseInt(task.qc_id);
+                    
+                    if (!task.start_date) {
+                        task.start_date = formatDateTimeForAPI(new Date());
+                    }
+                    
+                    if (!task.end_date) {
+                        const endDate = new Date(task.start_date.replace(' ', 'T'));
+                        endDate.setHours(endDate.getHours() + (task.manhour || 1));
+                        task.end_date = formatDateTimeForAPI(endDate);
+                    }
+                    
+                    return task;
+                });
+
+                populateSelects();
+                return true;
+            } catch (error) {
+                console.error('Error loading data:', error);
+                if (error.message.includes('401') || error.message.includes('403')) {
+                    logout();
+                } else {
+                    showError('Failed to load data');
+                }
+                return false;
+            }
+        }
+
+        function populateSelects() {
+            // Populate programmer select
+            const programmerSelect = document.getElementById('taskProgrammer');
+            const quickProgrammerSelect = document.getElementById('quickProgrammer');
+            
+            const programmerOptions = '<option value="">Select Programmer</option>' + 
+                programmers.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            
+            programmerSelect.innerHTML = programmerOptions;
+            if (quickProgrammerSelect) quickProgrammerSelect.innerHTML = programmerOptions;
+
+            // Populate QC select
+            const qcSelect = document.getElementById('taskQC');
+            qcSelect.innerHTML = '<option value="">Select QC</option>' + 
+                qcPersonnel.map(q => `<option value="${q.id}">${q.name}</option>`).join('');
+
+            // Populate master task select
+            populateMasterTaskSelect();
+        }
+
+        function populateMasterTaskSelect() {
+            const masterTaskSelect = document.getElementById('masterTaskSelect');
+            const quickMasterTaskSelect = document.getElementById('quickMasterTask');
+            
+            let options = '<option value="">Select Master Task</option>';
+            
+            masterTasks.forEach(mt => {
+                const displayText = mt.task_level === 1 
+                    ? `${mt.task_code} - ${mt.title}`
+                    : `  └─ ${mt.task_code} - ${mt.title}`;
+                
+                const option = `<option value="${mt.id}" 
+                    data-default-manhour="${mt.default_manhour}"
+                    data-description="${mt.description || ''}"
+                    data-task-level="${mt.task_level}"
+                    data-hw-ui="${mt.hw_ui || 0}"
+                    data-hw-ux="${mt.hw_ux || 0}"
+                    data-hw-api="${mt.hw_api || 0}"
+                    data-hw-multibahasa="${mt.hw_multibahasa || 0}"
+                    style="${mt.task_level === 1 ? 'font-weight: bold; background: #f8f9fa;' : 'padding-left: 20px; color: #666;'}"
+                >${displayText}</option>`;
+                
+                options += option;
+            });
+            
+            masterTaskSelect.innerHTML = options;
+            if (quickMasterTaskSelect) quickMasterTaskSelect.innerHTML = options;
+        }
+
+        // Role restrictions
+        function applyRoleRestrictions() {
+            if (userRole === 'qc') {
+                document.querySelector('.create-btn').style.display = 'none';
+                
+                const statusSelect = document.getElementById('taskStatus');
+                Array.from(statusSelect.options).forEach(option => {
+                    if (option.value !== 'MUST_REVISED' && option.value !== 'DONE_QC' && option.value !== 'PENDING') {
+                        option.disabled = true;
+                    }
+                });
+            } else if (userRole === 'programmer') {
+                const statusSelect = document.getElementById('taskStatus');
+                Array.from(statusSelect.options).forEach(option => {
+                    if (option.value !== 'BELUM_DIKERJAKAN' && option.value !== 'DONE_PROGRAMMER') {
+                        option.disabled = true;
+                    }
+                });
+            }
+        }
+
+        // Allocation Dashboard Functions
+        function openAllocationDashboard() {
+            document.getElementById('allocationModal').classList.add('active');
+            setTimeout(() => {
+                renderAllocationDashboard();
+            }, 100);
+        }
+
+        function closeAllocationDashboard() {
+            document.getElementById('allocationModal').classList.remove('active');
+            if (workloadChart) {
+                workloadChart.destroy();
+                workloadChart = null;
+            }
+            if (hwDistributionChart) {
+                hwDistributionChart.destroy();
+                hwDistributionChart = null;
+            }
+        }
+
+        function renderAllocationDashboard() {
+            updateAllocationSummary();
+            renderProgrammerList();
+            renderWorkloadChart();
+            renderHWDistributionChart();
+            renderCapacityGrid();
+        }
+
+        function updateAllocationSummary() {
+            const totalTasks = tasks.length;
+            const totalHours = tasks.reduce((sum, task) => sum + parseFloat(task.manhour || 0), 0);
+            const activeProgrammers = new Set(tasks.map(task => task.programmer_id)).size;
+            const avgHours = activeProgrammers > 0 ? (totalHours / activeProgrammers) : 0;
+            
+            // Calculate workload distribution
+            const programmerWorkload = {};
+            programmers.forEach(p => {
+                programmerWorkload[p.id] = {
+                    name: p.name,
+                    totalHours: 0,
+                    taskCount: 0
+                };
+            });
+            
+            tasks.forEach(task => {
+                if (programmerWorkload[task.programmer_id]) {
+                    programmerWorkload[task.programmer_id].totalHours += parseFloat(task.manhour || 0);
+                    programmerWorkload[task.programmer_id].taskCount++;
+                }
+            });
+            
+            const workCapacity = 40; // 40 hours per week capacity
+            let overloadedCount = 0;
+            let availableCount = 0;
+            
+            Object.values(programmerWorkload).forEach(p => {
+                if (p.totalHours > workCapacity) overloadedCount++;
+                else if (p.totalHours < workCapacity * 0.7) availableCount++;
+            });
+            
+            // Update summary UI
+            document.getElementById('totalTasks').textContent = totalTasks;
+            document.getElementById('totalHours').textContent = totalHours.toFixed(1) + 'h';
+            document.getElementById('activeProgrammers').textContent = activeProgrammers;
+            document.getElementById('avgHours').textContent = avgHours.toFixed(1) + 'h';
+            document.getElementById('overloadedCount').textContent = overloadedCount;
+            document.getElementById('availableCount').textContent = availableCount;
+        }
+
+        function renderProgrammerList() {
+            const programmerList = document.getElementById('programmerList');
+            
+            const programmerWorkload = {};
+            programmers.forEach(p => {
+                programmerWorkload[p.id] = {
+                    ...p,
+                    totalHours: 0,
+                    taskCount: 0,
+                    completedTasks: 0
+                };
+            });
+            
+            tasks.forEach(task => {
+                if (programmerWorkload[task.programmer_id]) {
+                    programmerWorkload[task.programmer_id].totalHours += parseFloat(task.manhour || 0);
+                    programmerWorkload[task.programmer_id].taskCount++;
+                    if (task.status === 'DONE_QC') {
+                        programmerWorkload[task.programmer_id].completedTasks++;
+                    }
+                }
+            });
+            
+            const workCapacity = 40; // 40 hours per week
+            
+            let html = '';
+            Object.values(programmerWorkload).forEach(programmer => {
+                const workloadPercentage = (programmer.totalHours / workCapacity) * 100;
+                const completionRate = programmer.taskCount > 0 ? (programmer.completedTasks / programmer.taskCount) * 100 : 0;
+                
+                let workloadClass = 'low';
+                if (workloadPercentage > 100) workloadClass = 'high';
+                else if (workloadPercentage > 70) workloadClass = 'medium';
+                
+                const initials = programmer.name.split(' ').map(n => n[0]).join('').substring(0, 2);
+                
+                html += `
+                    <div class="programmer-item" onclick="showProgrammerDetails(${programmer.id})">
+                        <div class="programmer-info">
+                            <div class="programmer-avatar">${initials}</div>
+                            <div class="programmer-details">
+                                <h4>${programmer.name}</h4>
+                                <p>${programmer.taskCount} tasks • ${completionRate.toFixed(0)}% completion</p>
+                            </div>
+                        </div>
+                        <div class="workload-info">
+                            <div class="workload-hours">${programmer.totalHours.toFixed(1)}h</div>
+                            <div class="workload-percentage">${workloadPercentage.toFixed(0)}% capacity</div>
+                            <div class="workload-bar">
+                                <div class="workload-fill ${workloadClass}" style="width: ${Math.min(workloadPercentage, 100)}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            programmerList.innerHTML = html;
+        }
+
+        function renderWorkloadChart() {
+            const ctx = document.getElementById('workloadChart').getContext('2d');
+            
+            if (workloadChart) {
+                workloadChart.destroy();
+            }
+            
+            const programmerWorkload = {};
+            programmers.forEach(p => {
+                programmerWorkload[p.name] = 0;
+            });
+            
+            tasks.forEach(task => {
+                const programmer = programmers.find(p => p.id == task.programmer_id);
+                if (programmer) {
+                    programmerWorkload[programmer.name] += parseFloat(task.manhour || 0);
+                }
+            });
+            
+            const labels = Object.keys(programmerWorkload);
+            const data = Object.values(programmerWorkload);
+            const capacity = 40; // 40 hours capacity line
+            
+            workloadChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Current Workload (hours)',
+                        data: data,
+                        backgroundColor: data.map(hours => 
+                            hours > capacity ? '#dc2626' : 
+                            hours > capacity * 0.7 ? '#f59e0b' : '#059669'
+                        ),
+                        borderRadius: 4
+                    }, {
+                        label: 'Capacity Line',
+                        data: new Array(labels.length).fill(capacity),
+                        type: 'line',
+                        borderColor: '#1a73e8',
+                        borderDash: [5, 5],
+                        fill: false,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Hours'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderHWDistributionChart() {
+            const ctx = document.getElementById('hwDistributionChart').getContext('2d');
+            
+            if (hwDistributionChart) {
+                hwDistributionChart.destroy();
+            }
+            
+            // Calculate HW distribution from master tasks
+            let hwTotals = {
+                'UI': 0,
+                'UX': 0,
+                'API': 0,
+                'Multibahasa': 0
+            };
+            
+            tasks.forEach(task => {
+                const masterTask = masterTasks.find(mt => mt.id == task.master_task_id);
+                if (masterTask) {
+                    hwTotals.UI += parseFloat(masterTask.hw_ui || 0);
+                    hwTotals.UX += parseFloat(masterTask.hw_ux || 0);
+                    hwTotals.API += parseFloat(masterTask.hw_api || 0);
+                    hwTotals.Multibahasa += parseFloat(masterTask.hw_multibahasa || 0);
+                }
+            });
+            
+            hwDistributionChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(hwTotals),
+                    datasets: [{
+                        data: Object.values(hwTotals),
+                        backgroundColor: [
+                            '#1a73e8', // UI
+                            '#34a853', // UX  
+                            '#ea4335', // API
+                            '#fbbc04'  // Multibahasa
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderCapacityGrid() {
+            const capacityGrid = document.getElementById('capacityGrid');
+            const workCapacity = 40; // 40 hours per week
+            
+            const programmerCapacity = {};
+            programmers.forEach(p => {
+                programmerCapacity[p.id] = {
+                    ...p,
+                    currentLoad: 0,
+                    upcomingLoad: 0,
+                    completedHours: 0
+                };
+            });
+            
+            // Calculate current and upcoming workload
+            const today = new Date();
+            const nextWeek = new Date(today);
+            nextWeek.setDate(today.getDate() + 7);
+            
+            tasks.forEach(task => {
+                const taskDate = new Date(task.start_date);
+                const hours = parseFloat(task.manhour || 0);
+                
+                if (programmerCapacity[task.programmer_id]) {
+                    if (taskDate <= today) {
+                        if (task.status === 'DONE_QC') {
+                            programmerCapacity[task.programmer_id].completedHours += hours;
+                        } else {
+                            programmerCapacity[task.programmer_id].currentLoad += hours;
+                        }
+                    } else if (taskDate <= nextWeek) {
+                        programmerCapacity[task.programmer_id].upcomingLoad += hours;
+                    }
+                }
+            });
+            
+            let html = '';
+            Object.values(programmerCapacity).forEach(programmer => {
+                const totalLoad = programmer.currentLoad + programmer.upcomingLoad;
+                const utilizationRate = (totalLoad / workCapacity) * 100;
+                const efficiency = programmer.completedHours > 0 ? 
+                    (programmer.completedHours / (programmer.completedHours + programmer.currentLoad)) * 100 : 0;
+                
+                let status = 'available';
+                let statusText = 'Available';
+                if (utilizationRate > 100) {
+                    status = 'overloaded';
+                    statusText = 'Overloaded';
+                } else if (utilizationRate > 70) {
+                    status = 'busy';
+                    statusText = 'Busy';
+                }
+                
+                html += `
+                    <div class="capacity-card">
+                        <div class="capacity-header">
+                            <div class="capacity-name">${programmer.name}</div>
+                            <div class="capacity-status ${status}">${statusText}</div>
+                        </div>
+                        <div class="capacity-metrics">
+                            <div class="metric">
+                                <div class="metric-value">${totalLoad.toFixed(1)}</div>
+                                <div class="metric-label">Total Hours</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-value">${utilizationRate.toFixed(0)}%</div>
+                                <div class="metric-label">Utilization</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-value">${efficiency.toFixed(0)}%</div>
+                                <div class="metric-label">Efficiency</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            capacityGrid.innerHTML = html;
+        }
+
+        // Quick Task Assignment
+        function quickAssignTask() {
+            const programmerId = document.getElementById('quickProgrammer').value;
+            const masterTaskId = document.getElementById('quickMasterTask').value;
+            const startDate = document.getElementById('quickStartDate').value;
+            const hours = document.getElementById('quickHours').value;
+            
+            if (!programmerId || !masterTaskId || !startDate) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            const programmer = programmers.find(p => p.id == programmerId);
+            const masterTask = masterTasks.find(mt => mt.id == masterTaskId);
+            const qc = qcPersonnel[0]; // Auto-assign to first QC
+            
+            if (!programmer || !masterTask || !qc) {
+                alert('Invalid selection');
+                return;
+            }
+            
+            // Create task object
+            const taskData = {
+                master_task_id: masterTaskId,
+                title: masterTask.title,
+                description: masterTask.description || '',
+                programmer_id: programmerId,
+                qc_id: qc.id,
+                manhour: hours || masterTask.default_manhour,
+                status: 'BELUM_DIKERJAKAN',
+                start_date: startDate + ' 09:00:00',
+                end_date: calculateEndDate(startDate + ' 09:00:00', hours || masterTask.default_manhour)
+            };
+            
+            // Save task
+            saveQuickTask(taskData);
+        }
+
+        async function saveQuickTask(taskData) {
+            try {
+                const response = await fetch(`${API_URL}/tasks.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(taskData),
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    // Clear form
+                    document.getElementById('quickProgrammer').value = '';
+                    document.getElementById('quickMasterTask').value = '';
+                    document.getElementById('quickHours').value = '';
+                    
+                    // Reload data and update dashboard
+                    await loadData();
+                    renderAllocationDashboard();
+                    updateProgrammerStats();
+                    
+                    alert('Task assigned successfully!');
+                } else {
+                    throw new Error('Failed to assign task');
+                }
+            } catch (error) {
+                console.error('Error assigning task:', error);
+                alert('Failed to assign task: ' + error.message);
+            }
+        }
+
+        // Smart Allocation Functions
+        function balanceWorkload() {
+            if (!confirm('This will redistribute tasks to balance workload. Continue?')) {
+                return;
+            }
+            
+            // Implementation for auto-balancing workload
+            alert('Auto balance feature will be implemented in future version');
+        }
+
+        function generateOptimalSchedule() {
+            if (!confirm('This will generate an optimal schedule based on priorities. Continue?')) {
+                return;
+            }
+            
+            // Implementation for optimal scheduling
+            alert('Optimal schedule generation will be implemented in future version');
+        }
+
+        function exportAllocationReport() {
+            // Generate and download allocation report
+            const reportData = generateReportData();
+            downloadReport(reportData);
+        }
+
+        function generateReportData() {
+            const workCapacity = 40;
+            const report = {
+                generatedAt: new Date().toISOString(),
+                summary: {
+                    totalTasks: tasks.length,
+                    totalHours: tasks.reduce((sum, task) => sum + parseFloat(task.manhour || 0), 0),
+                    activeProgrammers: new Set(tasks.map(task => task.programmer_id)).size
+                },
+                programmers: []
+            };
+            
+            programmers.forEach(programmer => {
+                const programmerTasks = tasks.filter(t => t.programmer_id == programmer.id);
+                const totalHours = programmerTasks.reduce((sum, task) => sum + parseFloat(task.manhour || 0), 0);
+                const completedTasks = programmerTasks.filter(t => t.status === 'DONE_QC').length;
+                
+                report.programmers.push({
+                    name: programmer.name,
+                    email: programmer.email,
+                    taskCount: programmerTasks.length,
+                    totalHours: totalHours,
+                    utilization: (totalHours / workCapacity) * 100,
+                    completionRate: programmerTasks.length > 0 ? (completedTasks / programmerTasks.length) * 100 : 0,
+                    tasks: programmerTasks.map(t => ({
+                        title: t.title,
+                        status: t.status,
+                        manhour: t.manhour,
+                        startDate: t.start_date
+                    }))
+                });
+            });
+            
+            return report;
+        }
+
+        function downloadReport(reportData) {
+            const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `allocation-report-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Update Programmer Stats in Sidebar
+        function updateProgrammerStats() {
+            const statsContent = document.getElementById('quickStatsContent');
+            
+            if (!programmers.length || !tasks.length) {
+                statsContent.innerHTML = '<div class="stat-item">No data available</div>';
+                return;
+            }
+            
+            const workCapacity = 40;
+            const programmerWorkload = {};
+            
+            programmers.forEach(p => {
+                programmerWorkload[p.id] = {
+                    name: p.name,
+                    hours: 0
+                };
+            });
+            
+            tasks.forEach(task => {
+                if (programmerWorkload[task.programmer_id]) {
+                    programmerWorkload[task.programmer_id].hours += parseFloat(task.manhour || 0);
+                }
+            });
+            
+            let html = '';
+            Object.values(programmerWorkload).slice(0, 4).forEach(p => {
+                const percentage = (p.hours / workCapacity) * 100;
+                let valueClass = 'low';
+                if (percentage > 100) valueClass = 'high';
+                else if (percentage > 70) valueClass = 'medium';
+                
+                html += `
+                    <div class="stat-item">
+                        <span>${p.name}</span>
+                        <span class="stat-value ${valueClass}">${p.hours.toFixed(1)}h</span>
+                    </div>
+                `;
+            });
+            
+            statsContent.innerHTML = html;
+        }
+
+        // Task Modal Functions
+        function openTaskModal() {
+            if (userRole === 'qc') {
+                alert('QC personnel cannot create tasks');
+                return;
+            }
+
+            selectedTask = null;
+            document.getElementById('modalTitle').textContent = 'Create Task';
+            document.getElementById('taskForm').reset();
+            document.getElementById('taskStatus').value = 'BELUM_DIKERJAKAN';
+            document.getElementById('deleteTaskBtn').style.display = 'none';
+            
+            if (userRole === 'programmer') {
+                document.getElementById('masterTaskGroup').style.display = 'block';
+                document.getElementById('masterTaskSelect').required = true;
+                document.getElementById('taskProgrammer').value = currentUser.ref_id;
+                document.getElementById('taskProgrammer').disabled = true;
+            } else {
+                document.getElementById('masterTaskGroup').style.display = 'none';
+                document.getElementById('masterTaskSelect').required = false;
+            }
+            
+            const now = new Date();
+            now.setHours(now.getHours() + 1, 0, 0, 0);
+            document.getElementById('taskStartDate').value = formatDateTimeLocal(now);
+            
+            document.getElementById('taskModal').classList.add('active');
+        }
+
+        function selectMasterTask() {
+            const masterTaskSelect = document.getElementById('masterTaskSelect');
+            const selectedOption = masterTaskSelect.options[masterTaskSelect.selectedIndex];
+            
+            if (selectedOption.value) {
+                const masterTask = masterTasks.find(mt => mt.id == selectedOption.value);
+                if (masterTask) {
+                    document.getElementById('taskTitle').value = masterTask.title;
+                    document.getElementById('taskManhour').value = masterTask.default_manhour;
+                    document.getElementById('taskDescription').value = masterTask.description || '';
+                }
+            }
+        }
+
+        function closeTaskModal() {
+            document.getElementById('taskModal').classList.remove('active');
+            selectedTask = null;
+        }
+
+        async function saveTask(event) {
+            event.preventDefault();
+            
+            const startDateValue = document.getElementById('taskStartDate').value;
+            const manhourValue = parseFloat(document.getElementById('taskManhour').value) || 1;
+            
+            const formData = {
+                master_task_id: document.getElementById('masterTaskSelect').value || null,
+                title: document.getElementById('taskTitle').value,
+                description: document.getElementById('taskDescription').value,
+                programmer_id: parseInt(document.getElementById('taskProgrammer').value),
+                qc_id: parseInt(document.getElementById('taskQC').value),
+                manhour: manhourValue,
+                status: document.getElementById('taskStatus').value,
+                start_date: formatDateTimeForAPI(new Date(startDateValue)),
+                end_date: calculateEndDate(startDateValue, manhourValue)
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/tasks.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData),
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    closeTaskModal();
+                    await loadData();
+                    renderCalendar();
+                    updateProgrammerStats();
+                } else {
+                    throw new Error('Failed to save task');
+                }
+            } catch (error) {
+                console.error('Error saving task:', error);
+                alert('Failed to save task: ' + error.message);
+            }
+        }
+
+        // Calendar rendering functions
+        function renderCalendar() {
+            const container = document.getElementById('calendarContainer');
+            
+            switch(viewType) {
+                case 'week':
+                    renderWeekView(container);
+                    break;
+                case 'day':
+                    renderDayView(container);
+                    break;
+                case 'month':
+                    renderMonthView(container);
+                    break;
+                case 'allocation':
+                    renderAllocationView(container);
+                    break;
+            }
+        }
+
+        function renderWeekView(container) {
+            const weekDays = getWeekDays(currentDate);
+            const hours = Array.from({ length: 24 }, (_, i) => i);
+            
+            let html = '<div class="week-view">';
+            
+            html += '<div class="days-header"><div></div>';
+            weekDays.forEach(day => {
+                const isToday = isDateToday(day);
+                html += `
+                    <div class="day-header ${isToday ? 'today' : ''}" onclick="selectDate('${day.toISOString()}')">
+                        <div class="day-name">${formatDayName(day)}</div>
+                        <div class="day-number">${day.getDate()}</div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            html += '<div class="time-grid" style="position: relative;">';
+            
+            hours.forEach(hour => {
+                html += `
+                    <div class="time-slot">
+                        <div class="time-label">${hour > 0 ? formatHour(hour) : ''}</div>
+                    </div>
+                `;
+                
+                weekDays.forEach((day, dayIndex) => {
+                    html += `<div class="day-column" 
+                        data-day="${dayIndex}" 
+                        data-hour="${hour}"></div>`;
+                });
+            });
+            
+            html += '</div></div>';
+            container.innerHTML = html;
+            
+            setTimeout(() => {
+                renderTasks(weekDays);
+            }, 100);
+        }
+
+        function renderAllocationView(container) {
+            container.innerHTML = `
+                <div style="padding: 20px;">
+                    <h2>📊 Allocation View</h2>
+                    <p style="margin-bottom: 20px;">Use the "Plan Alokasi Programmer" button in the sidebar to access the full allocation dashboard.</p>
+                    <button class="btn btn-primary" onclick="openAllocationDashboard()">
+                        Open Allocation Dashboard
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderTasks(days) {
+            // Basic task rendering - would need full implementation
+            console.log('Rendering tasks for', days.length, 'days');
+        }
+
+        // Utility functions
+        function getWeekDays(date) {
+            const start = new Date(date);
+            const day = start.getDay();
+            const diff = start.getDate() - day;
+            start.setDate(diff);
+            start.setHours(0, 0, 0, 0);
+            
+            const days = [];
+            for (let i = 0; i < 7; i++) {
+                const day = new Date(start);
+                day.setDate(start.getDate() + i);
+                days.push(day);
+            }
+            return days;
+        }
+
+        function isDateToday(date) {
+            const today = new Date();
+            return date.toDateString() === today.toDateString();
+        }
+
+        function formatDayName(date) {
+            return date.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+        }
+
+        function formatHour(hour) {
+            return hour === 12 ? '12 PM' : hour > 12 ? `${hour - 12} PM` : `${hour} AM`;
+        }
+
+        function formatDateTimeForAPI(date) {
+            if (!(date instanceof Date) || isNaN(date.getTime())) {
+                date = new Date();
+            }
+            
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        function formatDateTimeLocal(dateInput) {
+            if (!dateInput) {
+                const now = new Date();
+                now.setHours(now.getHours() + 1, 0, 0, 0);
+                dateInput = now;
+            }
+            
+            let date;
+            
+            if (typeof dateInput === 'string') {
+                date = new Date(dateInput.includes(' ') ? dateInput.replace(' ', 'T') : dateInput);
+            } else if (dateInput instanceof Date) {
+                date = dateInput;
+            } else {
+                date = new Date();
+                date.setHours(date.getHours() + 1, 0, 0, 0);
+            }
+            
+            if (isNaN(date.getTime())) {
+                date = new Date();
+                date.setHours(date.getHours() + 1, 0, 0, 0);
+            }
+            
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            
+            return `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+
+        function formatDateForInput(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function calculateEndDate(startDateTime, hours) {
+            const startDate = new Date(startDateTime);
+            const endDate = new Date(startDate);
+            endDate.setHours(endDate.getHours() + Math.floor(hours));
+            endDate.setMinutes(endDate.getMinutes() + (hours % 1) * 60);
+            return formatDateTimeForAPI(endDate);
+        }
+
+        // Navigation functions
+        function navigate(direction) {
+            switch(viewType) {
+                case 'week':
+                    const weekDays = direction === 'next' ? 7 : -7;
+                    currentDate.setDate(currentDate.getDate() + weekDays);
+                    break;
+                case 'day':
+                    const dayDays = direction === 'next' ? 1 : -1;
+                    currentDate.setDate(currentDate.getDate() + dayDays);
+                    break;
+                case 'month':
+                    const monthDelta = direction === 'next' ? 1 : -1;
+                    currentDate.setMonth(currentDate.getMonth() + monthDelta);
+                    break;
+            }
+            renderCalendar();
+            updateMonthDisplay();
+        }
+
+        function goToToday() {
+            currentDate = new Date();
+            renderCalendar();
+            updateMonthDisplay();
+        }
+
+        function updateMonthDisplay() {
+            const monthYear = currentDate.toLocaleDateString('en-US', { 
+                month: 'long', 
+                year: 'numeric' 
+            });
+            document.getElementById('currentMonth').textContent = monthYear;
+        }
+
+        function changeView(view) {
+            viewType = view;
+            renderCalendar();
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('hidden');
+        }
+
+        function updateFilters() {
+            filters.showProgrammerTasks = document.getElementById('showProgrammerTasks').checked;
+            filters.showQCTasks = document.getElementById('showQCTasks').checked;
+            
+            Object.keys(filters.status).forEach(status => {
+                filters.status[status] = document.getElementById(`status_${status}`).checked;
+            });
+            
+            renderCalendar();
+        }
+
+        function printCalendar() {
+            window.print();
+        }
+
+        function showError(message) {
+            const container = document.getElementById('calendarContainer');
+            container.innerHTML = `<div class="error" style="background: #fee2e2; color: #dc2626; padding: 12px 16px; border-radius: 4px; margin: 16px;">${message}</div>`;
+        }
+
+        // WebSocket setup
+        function setupWebSocket() {
+            try {
+                ws = new WebSocket(WS_URL);
+                
+                ws.onopen = function() {
+                    console.log('WebSocket connected');
+                    updateWSStatus('connected');
+                };
+                
+                ws.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'task_updated' || data.type === 'task_created' || data.type === 'task_deleted') {
+                        loadData().then(() => {
+                            renderCalendar();
+                            updateProgrammerStats();
+                        });
+                    }
+                };
+                
+                ws.onclose = function() {
+                    console.log('WebSocket disconnected');
+                    updateWSStatus('disconnected');
+                    setTimeout(setupWebSocket, 5000);
+                };
+                
+                ws.onerror = function(error) {
+                    console.error('WebSocket error:', error);
+                    updateWSStatus('disconnected');
+                };
+            } catch (error) {
+                console.error('WebSocket setup error:', error);
+                updateWSStatus('disconnected');
+            }
+        }
+
+        function updateWSStatus(status) {
+            const wsStatus = document.getElementById('wsStatus');
+            const wsStatusText = document.getElementById('wsStatusText');
+            
+            wsStatus.className = `ws-status ${status}`;
+            wsStatusText.textContent = status === 'connected' ? 'Connected' : 'Disconnected';
+        }
+
+        // Placeholder functions
+        function renderDayView(container) {
+            container.innerHTML = '<div class="loading"><div class="loading-spinner"></div>Day view - Implementation pending</div>';
+        }
+
+        function renderMonthView(container) {
+            container.innerHTML = '<div class="loading"><div class="loading-spinner"></div>Month view - Implementation pending</div>';
+        }
+
+        function showProgrammerDetails(programmerId) {
+            console.log('Show programmer details:', programmerId);
+            // Implementation for programmer detail view
+        }
+
+        function openMasterTasksModal() {
+            console.log('Open master tasks modal');
+            // Implementation for master tasks modal
+        }
+
+        function openCapacityPlanning() {
+            console.log('Open capacity planning');
+            // Implementation for capacity planning
+        }
+
+        function deleteTask() {
+            console.log('Delete task');
+            // Implementation for task deletion
+        }
+
+        function selectDate(dateString) {
+            console.log('Select date:', dateString);
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modals = ['taskModal', 'allocationModal'];
+            modals.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (event.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
