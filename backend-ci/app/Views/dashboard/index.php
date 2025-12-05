@@ -231,12 +231,13 @@
         .admin-btn {
             display: flex;
             align-items: center;
+            justify-content: flex-start;
             gap: 12px;
             width: 100%;
             padding: 12px 16px;
             background: none;
             border: none;
-            border-radius: 8px;
+            border-radius: var(--btn-radius);
             cursor: pointer;
             font-size: 14px;
             text-align: left;
@@ -1447,6 +1448,29 @@
             font-weight: 500;
         }
 
+        /* Tab Buttons */
+        .tab-btn {
+            padding: 8px 16px;
+            border: none;
+            background: #e0e0e0;
+            color: #666;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-family: var(--btn-font);
+        }
+
+        .tab-btn.active {
+            background: var(--primary-grad);
+            color: white;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #d0d0d0;
+        }
+
     </style>
 </head>
 <body>
@@ -1477,11 +1501,7 @@
                 Create New Task
             </button>
             
-            <button class="btn-success" onclick="openBulkCreateModal()" id="bulkCreateBtn" style="
-                margin-top: 12px; 
-                width: 100%; 
-                display: none; /* Toggled by JS */
-            ">
+            <button class="create-btn" onclick="openBulkCreateModal()" id="bulkCreateBtn" style="margin-top: 12px; display: none;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                     <polyline points="14 2 14 8 20 8"></polyline>
@@ -2034,11 +2054,11 @@
                 <div class="modal-body">
                     <!-- Tab Navigation -->
                     <div class="tab-navigation" style="display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 2px solid #e0e0e0; overflow-x: auto; padding-bottom: 8px;">
-                        <button type="button" class="tab-btn active" onclick="switchMasterTaskTab('basic')" style="padding: 8px 16px; border: none; background: #667eea; color: white; border-radius: 4px; cursor: pointer; font-weight: 500; transition: all 0.3s;">Basic Info</button>
-                        <button type="button" class="tab-btn" onclick="switchMasterTaskTab('pic')" style="padding: 8px 16px; border: none; background: #e0e0e0; color: #666; border-radius: 4px; cursor: pointer; font-weight: 500; transition: all 0.3s;">PIC</button>
-                        <button type="button" class="tab-btn" onclick="switchMasterTaskTab('hw')" style="padding: 8px 16px; border: none; background: #e0e0e0; color: #666; border-radius: 4px; cursor: pointer; font-weight: 500; transition: all 0.3s;">HW</button>
-                        <button type="button" class="tab-btn" onclick="switchMasterTaskTab('ui')" style="padding: 8px 16px; border: none; background: #e0e0e0; color: #666; border-radius: 4px; cursor: pointer; font-weight: 500; transition: all 0.3s;">UI</button>
-                        <button type="button" class="tab-btn" onclick="switchMasterTaskTab('qc')" style="padding: 8px 16px; border: none; background: #e0e0e0; color: #666; border-radius: 4px; cursor: pointer; font-weight: 500; transition: all 0.3s;">QC</button>
+                        <button type="button" class="tab-btn active" onclick="switchMasterTaskTab('basic')">Basic Info</button>
+                        <button type="button" class="tab-btn" onclick="switchMasterTaskTab('pic')">PIC</button>
+                        <button type="button" class="tab-btn" onclick="switchMasterTaskTab('hw')">HW</button>
+                        <button type="button" class="tab-btn" onclick="switchMasterTaskTab('ui')">UI</button>
+                        <button type="button" class="tab-btn" onclick="switchMasterTaskTab('qc')">QC</button>
                     </div>
 
                     <!-- Basic Info Tab -->
